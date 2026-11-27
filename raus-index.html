@@ -219,11 +219,26 @@ summary { color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointe
 .chip svg { width: 16px; height: 16px; }
 .chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--ink); }
 .chip[aria-pressed="true"] svg { color: var(--blue); }
+.chip .x { margin-left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 13px; line-height: 1; }
+.chip.add { border-style: dashed; border-color: var(--blue); color: var(--blue); background: transparent; }
+.chip-add { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--blue); border-radius: 999px; padding: 4px 4px 4px 12px; background: var(--card); }
+.chip-add input { border: 0; outline: 0; background: none; width: 150px; font-size: 16px; font-weight: 600; padding: 4px 0; }
+.chip-add button { border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; font-size: 13px; padding: 7px 12px; }
 .slider { display: grid; gap: 6px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); }
 .slider .row { display: grid; gap: 2px; }
 .slider label { font-size: 14px; font-weight: 600; }
 .slider output { font-size: 20px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
-.slider input { width: 100%; accent-color: var(--blue); margin: 4px 0 0; }
+.slider input {
+  --pct: 50%;
+  -webkit-appearance: none; appearance: none; width: 100%; height: 48px; margin: 2px 0 0; padding: 0;
+  background: transparent; touch-action: pan-y; cursor: pointer;
+}
+.slider input::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(to right, var(--blue) var(--pct), var(--line) var(--pct)); }
+.slider input::-moz-range-track { height: 10px; border-radius: 999px; background: var(--line); }
+.slider input::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--blue); }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 4px 12px rgba(20, 22, 31, .18); transition: transform .12s; }
+.slider input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 4px 12px rgba(20, 22, 31, .18); }
+.slider input:active::-webkit-slider-thumb { transform: scale(1.15); }
 .slider .help { margin: 0; }
 .setup-foot { display: flex; gap: 10px; }
 .setup-foot .primary { flex: 1; }
@@ -466,7 +481,7 @@ const DEFAULT_SETTINGS = {
   version: 4, sport: "run", kind: "open", intensity: "easy",
   place: { name: "Frauenfeld", latitude: 47.5536, longitude: 8.8987, timezone: "Europe/Zurich" },
   duration: 60, sensitivity: 0, thresholds: { ...DEFAULTS },
-  sports: ["bike", "run", "swim"], wardrobe: {}, setupDone: false
+  sports: ["bike", "run", "swim"], wardrobe: {}, custom: [], setupDone: false
 };
 
 // Kleiderschrank: genderneutrale Teile pro Sportart. Fehlt ein Teil, nimmt RAUS das nächstbeste.
@@ -657,6 +672,7 @@ function loadSettings() {
   if (!out.sports.length) out.sports = [...ALL_SPORTS];
   if (!out.sports.includes(out.sport)) out.sport = out.sports[0];
   out.wardrobe = out.wardrobe && typeof out.wardrobe === "object" ? out.wardrobe : {};
+  out.custom = (Array.isArray(out.custom) ? out.custom : []).filter(c => c && typeof c.label === "string" && GROUP_NAME[c.g]);
   return out;
 }
 const FIRST_RUN = !store.get(KEY_SETTINGS);
@@ -749,12 +765,16 @@ function recommend(s, w) {
     if (items.some(x => x.key === key)) return;
     items.push({ key, symbol: it.ic, short: it.label, det: k ? det : "Nicht im Schrank", priority: prio, missing: !k });
   };
+  // Eigene Teile (z. B. Sport-BH) gehören bei ihrer Sportart immer dazu.
+  (s.custom || []).filter(c => c.g === s.sport || (c.g === "all" && s.sport !== "swim"))
+    .forEach(c => items.push({ key: c.k, symbol: "shirt", short: c.label, det: "", priority: 3 }));
 
   if (s.sport === "swim" && s.kind === "indoor") {
     wear(1, "", "badekleidung");
     wear(2, "", "brille");
     add("towel", "Handtuch", "Handtuch und trockene Kleidung", 3);
     wear(4, "", "badeschuhe");
+    items.sort((a, b) => a.priority - b.priority);
     return { items, hints, stop: false };
   }
 
@@ -1062,7 +1082,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 // ---------- Einrichtung & Einstellungen ----------
 // Ein Formular für beides: beim ersten Start Schritt für Schritt, danach alles auf einer Seite.
-let draft = null, wizard = false, stepIdx = 0;
+let draft = null, wizard = false, stepIdx = 0, addingGroup = null;
 const STEPS = [0, 1, 2, 3, 4, 5];
 const secs = () => [...document.querySelectorAll("#setup .sec")];
 const sensText = { "-3": "RAUS rechnet 3 °C kälter und empfiehlt eher wärmer.", "0": "RAUS rechnet mit der gefühlten Temperatur.", "3": "RAUS rechnet 3 °C wärmer und empfiehlt eher leichter." };
@@ -1084,7 +1104,12 @@ function syncSetup() {
   const groups = ["run", "bike", "all", "swim"].filter(g => g === "all" ? draft.sports.some(x => x !== "swim") : draft.sports.includes(g));
   setHTML("wardrobe", groups.map(g => `<h3>${GROUP_NAME[g]}</h3><div class="chips">` +
     WARDROBE.filter(x => x.g === g).map(x => `<button type="button" class="chip" data-w="${x.k}" aria-pressed="${draft.wardrobe[x.k] !== false}">${svg(x.ic)}${esc(x.label)}</button>`).join("") +
+    draft.custom.filter(c => c.g === g).map(c => `<button type="button" class="chip" data-c="${esc(c.k)}" aria-pressed="true" aria-label="${esc(c.label)} entfernen">${svg("shirt")}${esc(c.label)}<span class="x" aria-hidden="true">×</span></button>`).join("") +
+    (addingGroup === g
+      ? `<form class="chip-add" data-g="${g}"><input maxlength="30" placeholder="z. B. Sport-BH" enterkeyhint="done" autocomplete="off" aria-label="Eigenes Teil"><button type="submit">OK</button></form>`
+      : `<button type="button" class="chip add" data-add="${g}">+ Eigenes</button>`) +
     `</div>`).join(""));
+  document.querySelectorAll(".slider input").forEach(fillSlider);
   // Regler
   $("limRain").value = Math.round(t.rain); $("outRain").textContent = Math.round(t.rain) + " mm/h · " + rainWord(t.rain);
   $("limGustWarn").value = t.gustWarn; $("outGustWarn").textContent = t.gustWarn + " km/h · " + gustWord(t.gustWarn);
@@ -1105,6 +1130,8 @@ function openSetup(asWizard) {
   wizard = asWizard;
   draft = clone(S);
   draft.thresholds = limits(draft);
+  draft.custom = draft.custom || [];
+  addingGroup = null;
   $("placeInput").value = ""; $("placeResults").innerHTML = ""; $("placeErr").hidden = true;
   $("setup").classList.toggle("wizard", wizard);
   $("setupTitle").textContent = wizard ? "" : "Einstellungen";
@@ -1152,10 +1179,51 @@ $("sensSeg").addEventListener("click", e => { const b = e.target.closest("button
 $("durSetupMinus").addEventListener("click", () => { draft.duration = Math.max(15, draft.duration - 15); syncSetup(); });
 $("durSetupPlus").addEventListener("click", () => { draft.duration = Math.min(720, draft.duration + 15); syncSetup(); });
 $("wardrobe").addEventListener("click", e => {
+  const add = e.target.closest("button[data-add]");
+  if (add) { addingGroup = add.dataset.add; syncSetup(); const i = $("wardrobe").querySelector(".chip-add input"); if (i) i.focus(); return; }
+  const cb = e.target.closest("button[data-c]");
+  if (cb) { draft.custom = draft.custom.filter(c => c.k !== cb.dataset.c); syncSetup(); return; }
   const b = e.target.closest("button[data-w]"); if (!b) return;
   const k = b.dataset.w; draft.wardrobe[k] = draft.wardrobe[k] === false ? true : false;
   b.setAttribute("aria-pressed", String(draft.wardrobe[k] !== false));
 });
+function commitCustom(form) {
+  if (!form || addingGroup !== form.dataset.g) return;
+  const label = form.querySelector("input").value.trim().replace(/\s+/g, " ").slice(0, 30);
+  const g = addingGroup;
+  addingGroup = null;
+  if (label && !draft.custom.some(c => c.g === g && c.label.toLowerCase() === label.toLowerCase())) {
+    draft.custom.push({ k: "c_" + Date.now().toString(36), g, label });
+  }
+  syncSetup();
+}
+$("wardrobe").addEventListener("submit", e => { e.preventDefault(); commitCustom(e.target.closest("form")); });
+$("wardrobe").addEventListener("focusout", e => {
+  const f = e.target.closest(".chip-add");
+  if (f && !f.contains(e.relatedTarget)) setTimeout(() => commitCustom(f), 0);
+});
+
+// Regler: gefüllte Spur und Tippen irgendwo auf der Spur setzt den Wert (grosse Finger).
+function fillSlider(el) {
+  const min = Number(el.min), max = Number(el.max);
+  el.style.setProperty("--pct", ((Number(el.value) - min) / (max - min) * 100) + "%");
+}
+function sliderFromPointer(el, x) {
+  const r = el.getBoundingClientRect(), thumb = 34;
+  const f = Math.min(1, Math.max(0, (x - r.left - thumb / 2) / (r.width - thumb)));
+  const min = Number(el.min), max = Number(el.max), step = Number(el.step) || 1;
+  const v = Math.round((min + f * (max - min)) / step) * step;
+  if (Number(el.value) !== v) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+}
+document.querySelectorAll(".slider input").forEach(el => {
+  let active = false;
+  el.addEventListener("pointerdown", e => { active = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} sliderFromPointer(el, e.clientX); });
+  el.addEventListener("pointermove", e => { if (active) sliderFromPointer(el, e.clientX); });
+  const stop = () => { active = false; };
+  el.addEventListener("pointerup", stop); el.addEventListener("pointercancel", stop);
+  el.addEventListener("input", () => fillSlider(el));
+});
+
 function onSlider(id, key) {
   $(id).addEventListener("input", e => {
     const t = draft.thresholds, v = Number(e.target.value);

@@ -1,5 +1,5 @@
 // RAUS Service Worker: App-Shell offline, Wetter immer frisch (Cache macht die App selbst).
-const VERSION = "raus-v15";
+const VERSION = "raus-v16";
 const SHELL = ["/", "/raus-index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
