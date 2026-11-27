@@ -5,268 +5,446 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RAUS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#1c1c1e">
+<meta name="theme-color" content="#eef0f6">
 <meta name="description" content="Was ziehe ich an? Sportoutfit nach Wetter für Rennvelo, Joggen und Schwimmen.">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="RAUS">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: eine Spalte, Telefon zuerst. Oben das Urteil (RAUS / VERSCHIEBEN), darunter Outfit, Hinweise, Details. */
+/* Layout: eine Spalte, Telefon zuerst. Blaue Wetterkarte, runde Sport-Buttons, Urteilskarte, Stundenleiste, Outfit-Liste, Werte. */
 :root {
-  --bg: #1c1c1e;
-  --surface: #2a2a2d;
-  --line: #3a3a3f;
-  --fg: #ffffff;
-  --muted: #aeaeb2;
-  --pink: #ff2d55;
-  --cyan: #50e3e6;
-  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
-  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: dark;
+  --bg: #eef0f6;
+  --card: #ffffff;
+  --ink: #14161f;
+  --muted: #8a90a6;
+  --line: #e6e8f0;
+  --blue: #2747e8;
+  --blue-soft: #e9edff;
+  --blue-pale: #cdd6ff;
+  --yellow: #ffd23f;
+  --yellow-soft: #fff3c4;
+  --red: #ff3b5c;
+  --red-soft: #ffe1e7;
+  --sun: #ffc21a;
+  --shadow: 0 10px 24px rgba(39, 71, 232, .08);
+  --shadow-blue: 0 14px 30px color-mix(in srgb, var(--blue) 32%, transparent);
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
 }
+@property --blue { syntax: "<color>"; inherits: true; initial-value: #2747e8; }
+@property --blue-soft { syntax: "<color>"; inherits: true; initial-value: #e9edff; }
+@property --sky1 { syntax: "<color>"; inherits: true; initial-value: #4a66ff; }
+:root { --sky1: #4a66ff; transition: --blue .6s ease, --blue-soft .6s ease, --sky1 .6s ease; }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { min-height: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font: 400 16px/1.45 var(--body);
-  -webkit-font-smoothing: antialiased;
-}
-.app {
-  max-width: 520px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-bottom, 0px));
-  display: grid;
-  gap: 20px;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+svg { display: block; }
+
+.app {
+  max-width: 520px; margin: 0 auto;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(32px, env(safe-area-inset-bottom, 0px));
+}
+.view { display: grid; gap: 16px; }
+.card { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); }
 
 /* Kopf */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font: 700 22px/1 var(--display); letter-spacing: .08em; color: var(--pink); }
-.where { color: var(--muted); font-size: 14px; text-align: right; }
-.iconbtn {
-  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
-  background: transparent; display: grid; place-items: center; flex: none;
-}
-.iconbtn svg { width: 20px; height: 20px; }
-.top-actions { display: flex; gap: 8px; }
+.top { display: flex; align-items: center; gap: 10px; }
+.logo { font-weight: 800; font-size: 22px; letter-spacing: .06em; color: var(--blue); }
+.place { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.place svg { flex: none; }
+.rbtn { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: 0 6px 16px rgba(39, 71, 232, .12); color: var(--blue); }
+.rbtn svg { width: 20px; height: 20px; }
+.rbtn[aria-busy="true"] svg { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* Sportwahl */
-.seg {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
-  background: var(--surface); border-radius: 14px; padding: 4px;
+/* Wetterkarte */
+.hero {
+  background: linear-gradient(155deg, var(--sky1), var(--blue)); color: #fff;
+  border-radius: 22px; padding: 18px 20px 20px;
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--blue) 35%, transparent);
 }
-.seg button {
-  border: 0; background: transparent; border-radius: 10px; padding: 10px 6px;
-  font-weight: 600; font-size: 15px; color: var(--muted);
-}
-.seg button[aria-pressed="true"] { background: var(--bg); color: var(--fg); }
+.pill { display: inline-block; background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 6px; }
+.hero-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.hero-icon svg { width: 120px; height: 90px; }
+.hero-temp { text-align: right; min-width: 0; }
+.big { font-size: 68px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.big.word { font-size: 32px; font-weight: 700; }
+.hero-sub { font-size: 13px; opacity: .88; margin-top: 6px; }
+
+/* Sportarten */
+.sports { display: flex; justify-content: space-between; padding: 0 4px; }
+.sport { border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--muted); }
+.sport .c { width: 60px; height: 60px; border-radius: 50%; background: var(--card); display: grid; place-items: center; box-shadow: 0 8px 18px rgba(39, 71, 232, .12); color: var(--blue); transition: background .2s, color .2s; }
+.sport .c svg { width: 34px; height: 34px; }
+.sport[aria-pressed="true"] { color: var(--blue); }
+.sport[aria-pressed="true"] .c { background: var(--blue); color: #fff; box-shadow: var(--shadow-blue); }
 
 /* Urteil */
-.hero { display: grid; gap: 6px; }
-.hero-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.hero-meta svg { width: 26px; height: 26px; color: var(--pink); }
-.temp { font: 600 44px/1 var(--display); color: var(--cyan); font-variant-numeric: tabular-nums; }
-.verdict {
-  font: 700 clamp(40px, 12vw, 56px)/.9 var(--display);
-  letter-spacing: -.01em; text-transform: uppercase; margin: 6px 0 0;
+.verdict { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.verdict-main { min-width: 0; }
+.tag { display: inline-block; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 5px; }
+.vtext { font-size: 40px; font-weight: 800; letter-spacing: .02em; line-height: 1.1; margin-top: 6px; }
+.vsub { font-size: 12px; color: var(--muted); }
+.verdict.stop { background: var(--red); color: #fff; box-shadow: 0 14px 30px rgba(255, 59, 92, .32); }
+.verdict.stop .tag { background: #fff; color: var(--red); }
+.verdict.stop .vtext { font-size: clamp(26px, 8.5vw, 34px); }
+.verdict.stop .vsub { color: #ffe1e7; }
+.verdict.stop .step { display: none; }
+.verdict.empty .vtext { font-size: 28px; }
+.step { display: grid; justify-items: center; gap: 6px; flex: none; }
+.step .v { background: var(--blue); color: #fff; border-radius: 12px; padding: 8px 12px; font-weight: 600; font-size: 15px; line-height: 1.2; text-align: center; min-width: 58px; font-variant-numeric: tabular-nums; }
+.step .v small { display: block; font-size: 11px; font-weight: 500; }
+.step .r { display: flex; gap: 8px; }
+.step .r button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); display: grid; place-items: center; font-weight: 600; color: var(--blue); font-size: 17px; line-height: 1; }
+
+/* Notizen in der Urteilskarte */
+.vnotes { display: grid; gap: 4px; margin-top: 8px; }
+.vnotes:empty { display: none; }
+.note { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.note svg { width: 14px; height: 14px; flex: none; color: var(--blue); }
+.verdict.stop .note { color: #fff; }
+.verdict.stop .note svg { color: #fff; }
+
+/* Stundenleiste */
+.hours { display: flex; overflow-x: auto; scrollbar-width: none; }
+.hours::-webkit-scrollbar { display: none; }
+.h { flex: 1 0 25%; display: grid; justify-items: center; gap: 4px; padding: 12px 4px 14px; font-size: 12px; }
+.h b { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.h svg { width: 44px; height: 34px; }
+.h .t { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.h.on { background: var(--blue); color: #fff; }
+.h.on:first-child, .h:not(.on) + .h.on { border-top-left-radius: 16px; border-bottom-left-radius: 16px; }
+.h.on:last-child, .h.on:has(+ .h:not(.on)) { border-top-right-radius: 16px; border-bottom-right-radius: 16px; }
+
+/* Outfit: Kacheln, direkt unter dem Urteil */
+h2 { font-size: 17px; font-weight: 700; color: var(--ink); margin: 6px 2px -4px; }
+.outfit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.o {
+  background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 12px; display: flex; align-items: center; gap: 12px; min-width: 0;
 }
-.verdict.go { color: var(--fg); }
-.verdict.stop { color: var(--pink); font-size: clamp(34px, 10vw, 48px); }
-.sub { color: var(--muted); margin: 0; }
-.status { font-size: 13px; color: var(--muted); }
-.status.warn { color: var(--pink); }
+.o .ic { width: 44px; height: 44px; flex: none; border-radius: 14px; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; }
+.o .ic svg { width: 24px; height: 24px; stroke-width: 2.1; }
+.o.rain .ic { background: var(--yellow-soft); color: var(--ink); }
+.o .txt { min-width: 0; display: grid; gap: 1px; }
+.o .name { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
+.o .det { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.outfit.dim { opacity: .5; }
 
-/* Dauer */
-.duration { display: flex; align-items: center; gap: 10px; }
-.duration .label { color: var(--muted); font-size: 14px; flex: 1; }
-.step { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: transparent; font-size: 20px; line-height: 1; }
-.dur-val { min-width: 76px; text-align: center; font: 600 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.status { text-align: center; font-size: 12px; color: var(--muted); }
+.status.warn { color: var(--red); }
 
-/* Outfit */
-h2 { font: 600 13px/1 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-.outfit { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.outfit li {
-  display: flex; align-items: center; gap: 10px; min-width: 0;
-  padding: 12px; border-radius: 14px; background: var(--surface);
-  font-weight: 500; font-size: 15px; line-height: 1.25;
-}
-.outfit li svg { width: 22px; height: 22px; flex: none; color: var(--fg); }
-.outfit li.rain svg { color: var(--cyan); }
-.outfit.dim li { opacity: .55; }
-
-/* Hinweise */
-.hints { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.hints li {
-  display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
-  border: 1px solid var(--cyan); border-radius: 12px; color: var(--cyan); font-size: 15px;
-}
-.hints li.stop { border-color: var(--pink); color: var(--pink); }
-.hints li svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
-
-/* Details */
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border-radius: 14px; overflow: hidden; }
-.fact { background: var(--bg); padding: 12px; }
-.fact dt { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
-.fact dd { margin: 2px 0 0; font: 600 20px/1.1 var(--display); font-variant-numeric: tabular-nums; }
-details { border-top: 1px solid var(--line); padding-top: 14px; }
-summary { color: var(--muted); font-size: 14px; cursor: pointer; }
-.fine { color: var(--muted); font-size: 13px; display: grid; gap: 8px; margin-top: 10px; }
+details { padding: 14px 18px; }
+summary { color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.fine { color: var(--muted); font-size: 12.5px; display: grid; gap: 8px; margin-top: 10px; }
 .fine p { margin: 0; }
-.fine a { color: var(--cyan); }
+.fine a { color: var(--blue); }
 
 /* Einstellungen */
-.sheet[hidden] { display: none !important; }
-.sheet { display: grid; gap: 22px; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; }
-.sheet-head h1 { font: 700 30px/1 var(--display); margin: 0; letter-spacing: .02em; }
-.field { display: grid; gap: 8px; }
-.field > label, .field > .flabel { font-size: 14px; color: var(--muted); }
-.text {
-  width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--surface);
-}
-.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.results button {
-  width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
-  border: 1px solid var(--line); background: transparent;
-}
+.sheet-head h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.field { padding: 16px; display: grid; gap: 10px; }
+.flabel { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.text { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.seg button { border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 6px; font-weight: 600; font-size: 13px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.results button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); font-size: 14px; }
 .limits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.limits label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
-.primary {
-  border: 0; border-radius: 14px; padding: 14px; background: var(--cyan); color: #0d2b2c;
-  font-weight: 600; font-size: 16px;
-}
-.err { color: var(--pink); font-size: 14px; margin: 0; }
+.limits label { font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+.primary { border: 0; border-radius: 16px; padding: 15px; background: var(--blue); color: #fff; font-weight: 600; font-size: 16px; box-shadow: var(--shadow-blue); }
+.err { color: var(--red); font-size: 13px; margin: 0; }
 
-@media (max-width: 360px) { .outfit, .facts, .limits { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: no-preference) {
-  .verdict { animation: rise .45s ease-out both; }
-  @keyframes rise { from { transform: translateY(8px); opacity: .4; } to { transform: none; opacity: 1; } }
+/* ---------- Startbildschirm ---------- */
+.splash { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; place-items: center; transition: opacity .45s ease, visibility .45s; }
+.splash.out { opacity: 0; visibility: hidden; }
+.splash-in { display: grid; justify-items: center; gap: 18px; text-align: center; padding: 24px; }
+.splash img { width: 128px; height: 128px; border-radius: 30px; box-shadow: 0 18px 40px rgba(39, 71, 232, .22); animation: pop .6s cubic-bezier(.3, 1.5, .5, 1) both; }
+.splash .word { font-size: 44px; font-weight: 800; letter-spacing: .08em; color: var(--blue); animation: rise .5s .15s ease-out both; }
+.splash .tagline { font-size: 14px; color: var(--muted); animation: rise .5s .3s ease-out both; }
+
+/* ---------- Einrichtung & Einstellungen ---------- */
+.setup-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; }
+.setup-head h1 { font-size: 24px; font-weight: 700; margin: 0; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width .25s, background .25s; }
+.dots i.on { width: 22px; background: var(--blue); }
+.sec { display: grid; gap: 14px; }
+.sec-title { font-size: 26px; font-weight: 700; line-height: 1.15; margin: 4px 0 0; text-wrap: balance; }
+.sec-lead { font-size: 14px; color: var(--muted); margin: -6px 0 0; }
+.sec.card { padding: 18px; }
+.sec.card .sec-title { font-size: 17px; margin: 0; }
+.sec.card .sec-lead { margin: -8px 0 0; font-size: 13px; }
+#setup.wizard .sec:not(.cur) { display: none; }
+#setup:not(.wizard) .sec[data-only="wizard"] { display: none; }
+#setup.wizard .sec.card { background: none; box-shadow: none; padding: 0; }
+#setup.wizard .sec.card .sec-title { font-size: 26px; }
+.welcome { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 30px 0 10px; }
+.welcome img { width: 140px; height: 140px; border-radius: 32px; box-shadow: 0 18px 40px rgba(39, 71, 232, .2); }
+.welcome h2 { margin: 6px 0 0; font-size: 28px; line-height: 1.15; text-wrap: balance; }
+.welcome p { margin: 0; color: var(--muted); font-size: 15px; max-width: 30ch; }
+.ghost { border: 1.5px solid var(--line); background: var(--card); border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 14px; color: var(--blue); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ghost svg { width: 18px; height: 18px; }
+.chosen { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--blue-soft); font-weight: 600; font-size: 15px; }
+.chosen svg { width: 18px; height: 18px; color: var(--blue); flex: none; }
+.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pick button { border: 1.5px solid var(--line); background: var(--card); border-radius: 18px; padding: 16px 8px 12px; display: grid; justify-items: center; gap: 8px; font-weight: 600; font-size: 13px; color: var(--muted); }
+.pick button svg { width: 34px; height: 34px; color: var(--blue); }
+.pick button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+.pick button[aria-pressed="true"] svg { color: #fff; }
+.opt { display: grid; gap: 8px; }
+.opt .flabel { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink); }
+.help { font-size: 12.5px; color: var(--muted); margin: 0; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); }
+.stepper b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.stepper span { display: flex; gap: 8px; }
+.stepper button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--blue); font-size: 18px; font-weight: 600; }
+.wgroup { display: grid; gap: 8px; }
+.wgroup h3 { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 12px 8px 10px; font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.chip svg { width: 16px; height: 16px; }
+.chip[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--ink); }
+.chip[aria-pressed="true"] svg { color: var(--blue); }
+.slider { display: grid; gap: 6px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); }
+.slider .row { display: grid; gap: 2px; }
+.slider label { font-size: 14px; font-weight: 600; }
+.slider output { font-size: 20px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; }
+.slider input { width: 100%; accent-color: var(--blue); margin: 4px 0 0; }
+.slider .help { margin: 0; }
+.setup-foot { display: flex; gap: 10px; }
+.setup-foot .primary { flex: 1; }
+.back { border: 1.5px solid var(--line); background: var(--card); border-radius: 16px; padding: 0 18px; font-weight: 600; color: var(--muted); }
+.linkbtn { border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: underline; padding: 6px; justify-self: center; }
+.o.missing { opacity: .6; }
+.o.missing .det { color: var(--red); }
+
+@media (max-width: 360px) {
+  .sport .c { width: 58px; height: 58px; }
+  .f .c { width: 48px; height: 48px; }
+  .big { font-size: 60px; }
+  .limits { grid-template-columns: minmax(0, 1fr); }
 }
+/* ---------- Animationen ---------- */
+.anim * { transform-box: fill-box; }
+.anim .sun { animation: hover 3.4s ease-in-out infinite; }
+.anim .twinkle { transform-origin: center; animation: twinkle 2.2s ease-in-out infinite; }
+.anim .cloud { animation: hover 3.8s ease-in-out infinite; animation-delay: -.6s; }
+.anim .cloud:first-child { animation-duration: 4.4s; animation-delay: -2s; }
+.anim .moonb { animation: hover 4s ease-in-out infinite; }
+.anim .drop { animation: fall 1.1s linear infinite; }
+.anim .drop:nth-child(2) { animation-delay: .35s; }
+.anim .drop:nth-child(3) { animation-delay: .7s; }
+.anim .flake { animation: snow 2.6s linear infinite; }
+.anim .flake:nth-child(2) { animation-delay: .8s; }
+.anim .flake:nth-child(3) { animation-delay: 1.6s; }
+.anim .bolt { animation: flash 2.8s steps(1) infinite, hover 3s ease-in-out infinite; }
+.anim .fogl { animation: hover 3.6s ease-in-out infinite; }
+.anim .fogl:nth-child(2) { animation-delay: -1.3s; animation-direction: reverse; }
+@keyframes hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes twinkle { 50% { transform: scale(.6); opacity: .5; } }
+@keyframes drift { 50% { transform: translateX(4px); } }
+@keyframes glow { 50% { transform: scale(1.06); opacity: .85; } }
+@keyframes fall { 0% { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+@keyframes snow { 0% { transform: translateY(-4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(2px, 7px); opacity: 0; } }
+@keyframes flash { 0%, 70%, 78%, 100% { opacity: 1; } 74%, 82% { opacity: .15; } }
+
+/* Sport: gewählter Button hüpft kurz, das Icon bewegt sich leicht */
+.sport[aria-pressed="true"] .c { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.sport[aria-pressed="true"] .c svg { animation: bob 1.6s ease-in-out infinite; }
+@keyframes pop { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
+@keyframes bob { 50% { transform: translateY(-2px); } }
+
+/* Inhalte gleiten herein */
+.enter { animation: rise .45s ease-out both; }
+.outfit .o { animation: rise .4s ease-out both; }
+.outfit .o:nth-child(2) { animation-delay: .05s; }
+.outfit .o:nth-child(3) { animation-delay: .1s; }
+.outfit .o:nth-child(4) { animation-delay: .15s; }
+.outfit .o:nth-child(5) { animation-delay: .2s; }
+.outfit .o:nth-child(n+6) { animation-delay: .25s; }
+.hours .h { animation: rise .4s ease-out both; }
+.hours .h:nth-child(2) { animation-delay: .06s; }
+.hours .h:nth-child(3) { animation-delay: .12s; }
+.hours .h:nth-child(n+4) { animation-delay: .18s; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.verdict { transition: background-color .35s, box-shadow .35s, color .35s; }
+.step .r button:active, .rbtn:active, .sport:active .c { transform: scale(.92); }
+.step .r button, .rbtn, .sport .c { transition: transform .12s, background .2s, color .2s; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe6a0"/><stop offset="1" stop-color="#ffb540"/></linearGradient>
+    <radialGradient id="gSunCore" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ffd970"/><stop offset="1" stop-color="#f6a12a"/></radialGradient>
+    <linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8e2fb"/></linearGradient>
+    <linearGradient id="gCloudBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#c3d0f6" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="gCloudW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe6ff"/><stop offset="1" stop-color="#9fb2f0"/></linearGradient>
+    <linearGradient id="gCloudWBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#c6d2f6"/></linearGradient>
+    <linearGradient id="gDrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>
+    <linearGradient id="gBolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9a1a"/></linearGradient>
+    <linearGradient id="gMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6c2ff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient>
+    <filter id="fSoft" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#1b2a8a" flood-opacity=".22"/></filter>
+    <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+</svg>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-in"><img src="icon-512.png" alt=""><div class="word">RAUS</div><div class="tagline">Das Wetter sagt dir, was du anziehst.</div></div>
+</div>
 <div class="app">
 
-  <main id="main">
-    <div class="app" style="padding:0;gap:20px">
-      <header class="top">
-        <span class="brand">RAUS</span>
-        <div class="top-actions">
-          <button class="iconbtn" id="refresh" aria-label="Wetter neu laden"><svg data-i="refresh"></svg></button>
-          <button class="iconbtn" id="openSettings" aria-label="Einstellungen"><svg data-i="sliders"></svg></button>
+  <main class="view" id="main" hidden>
+    <header class="top">
+      <span class="logo">RAUS</span>
+      <span class="place"><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M7 0a7 7 0 0 1 7 7c0 5-7 11-7 11S0 12 0 7a7 7 0 0 1 7-7Z" fill="var(--blue)"/><circle cx="7" cy="7" r="2.6" fill="#fff"/></svg><span id="placeName">Frauenfeld</span></span>
+      <button class="rbtn" id="refresh" aria-label="Wetter neu laden"><svg data-i="refresh"></svg></button>
+      <button class="rbtn" id="openSettings" aria-label="Einstellungen"><svg data-i="sliders"></svg></button>
+    </header>
+
+    <section class="hero" id="hero" aria-live="polite">
+      <span class="pill" id="datePill">Heute</span>
+      <div class="hero-row">
+        <div class="hero-icon" id="heroIcon"></div>
+        <div class="hero-temp">
+          <div class="big" id="temp">–°</div>
+          <div class="hero-sub" id="heroSub">Lade Wetter …</div>
         </div>
-      </header>
-
-      <div class="seg" role="group" aria-label="Sportart" id="sportSeg">
-        <button data-sport="bike">Rennvelo</button>
-        <button data-sport="run">Joggen</button>
-        <button data-sport="swim">Schwimmen</button>
       </div>
+    </section>
 
-      <section class="hero" aria-live="polite">
-        <div class="hero-meta">
-          <svg id="wxIcon" data-i="cloud"></svg>
-          <span class="temp" id="temp">–°</span>
-          <span id="wxLine"></span>
-        </div>
-        <p class="verdict go" id="verdict">Raus</p>
-        <p class="sub" id="sub">Lade Wetter …</p>
-        <span class="status" id="status"></span>
-      </section>
-
-      <div class="duration">
-        <span class="label">Dauer ab jetzt</span>
-        <button class="step" id="durMinus" aria-label="15 Minuten weniger">−</button>
-        <span class="dur-val" id="durVal">60 Min.</span>
-        <button class="step" id="durPlus" aria-label="15 Minuten mehr">+</button>
-      </div>
-
-      <section id="hintsWrap" hidden>
-        <h2>Hinweise</h2>
-        <ul class="hints" id="hints"></ul>
-      </section>
-
-      <section>
-        <h2 id="outfitTitle">Anziehen &amp; mitnehmen</h2>
-        <ul class="outfit" id="outfit"></ul>
-      </section>
-
-      <section id="factsWrap">
-        <h2>Im Trainingsfenster</h2>
-        <dl class="facts" id="facts"></dl>
-      </section>
-
-      <details>
-        <summary>So rechnet RAUS</summary>
-        <div class="fine" id="fine"></div>
-      </details>
+    <div class="sports" role="group" aria-label="Sportart" id="sportSeg">
+      <button class="sport" data-sport="bike"><span class="c"><svg data-s="bike"></svg></span>VELO</button>
+      <button class="sport" data-sport="run"><span class="c"><svg data-s="run"></svg></span>JOGGEN</button>
+      <button class="sport" data-sport="swim"><span class="c"><svg data-s="swim"></svg></span>SCHWIMMEN</button>
     </div>
+
+    <section class="card verdict" id="verdictCard" aria-live="polite">
+      <div class="verdict-main">
+        <span class="tag" id="tag">Jetzt</span>
+        <div class="vtext" id="verdict">RAUS</div>
+        <div class="vsub" id="vsub">Lade Wetter …</div>
+        <div class="vnotes" id="vnotes"></div>
+      </div>
+      <div class="step">
+        <span class="v"><span id="durVal">60</span><small>Min.</small></span>
+        <span class="r">
+          <button id="durMinus" aria-label="15 Minuten weniger">−</button>
+          <button id="durPlus" aria-label="15 Minuten mehr">+</button>
+        </span>
+      </div>
+    </section>
+
+    <h2 id="outfitTitle">Anziehen &amp; mitnehmen</h2>
+    <ul class="outfit" id="outfit"></ul>
+
+    <section class="card hours" id="hours" aria-label="Stunden im Trainingsfenster"></section>
+
+    <p class="status" id="status"></p>
+
+    <details class="card">
+      <summary>So rechnet RAUS</summary>
+      <div class="fine" id="fine"></div>
+    </details>
   </main>
 
-  <section class="sheet" id="settings" hidden aria-label="Einstellungen">
-    <div class="sheet-head">
-      <h1>Einstellungen</h1>
-      <button class="iconbtn" id="closeSettings" aria-label="Schliessen"><svg data-i="close"></svg></button>
+  <section class="view" id="setup" hidden aria-label="Einrichtung">
+    <div class="setup-head">
+      <h1 id="setupTitle">Einstellungen</h1>
+      <span class="dots" id="dots" hidden></span>
+      <button class="rbtn" id="closeSettings" aria-label="Schliessen"><svg data-i="close"></svg></button>
     </div>
 
-    <div class="field">
-      <label for="placeInput">Startort</label>
-      <input class="text" id="placeInput" type="search" autocomplete="off" placeholder="Ort oder Postleitzahl">
+    <div class="sec" data-only="wizard" data-step="0">
+      <div class="welcome">
+        <img src="icon-512.png" alt="">
+        <h2>Nie mehr falsch angezogen.</h2>
+        <p>Sag RAUS, wo und wie du trainierst und was im Schrank hängt. Danach reicht ein Blick.</p>
+      </div>
+    </div>
+
+    <div class="sec card" data-step="1">
+      <h2 class="sec-title">Wo trainierst du?</h2>
+      <p class="sec-lead">Für diesen Ort holt RAUS das Wetter.</p>
+      <div class="chosen"><svg data-i="pin"></svg><span id="placeChosen">Frauenfeld</span></div>
+      <button class="ghost" type="button" id="useLocation"><svg data-i="locate"></svg>Meinen Standort verwenden</button>
+      <input class="text" id="placeInput" type="search" autocomplete="off" placeholder="Oder Ort / Postleitzahl suchen">
       <ul class="results" id="placeResults"></ul>
       <p class="err" id="placeErr" hidden></p>
     </div>
 
-    <div class="field" id="kindField">
-      <span class="flabel">Schwimmen</span>
-      <div class="seg" role="group" aria-label="Wo schwimmst du?" id="kindSeg">
-        <button data-kind="indoor">Hallenbad</button>
-        <button data-kind="open">Freiwasser</button>
+    <div class="sec card" data-step="2">
+      <h2 class="sec-title">Welche Sportarten machst du?</h2>
+      <p class="sec-lead">Nur diese erscheinen in der App. Mindestens eine.</p>
+      <div class="pick" id="sportPick">
+        <button type="button" data-sp="bike"><svg data-s="bike"></svg>Velo</button>
+        <button type="button" data-sp="run"><svg data-s="run"></svg>Joggen</button>
+        <button type="button" data-sp="swim"><svg data-s="swim"></svg>Schwimmen</button>
+      </div>
+      <div class="opt" id="optRun">
+        <span class="flabel">Wie läufst du meistens?</span>
+        <div class="seg" id="intSeg"><button type="button" data-int="easy">Locker</button><button type="button" data-int="hard">Intensiv</button></div>
+        <p class="help">Wer intensiv läuft, wird wärmer und braucht etwas weniger an.</p>
+      </div>
+      <div class="opt" id="optSwim">
+        <span class="flabel">Wo schwimmst du?</span>
+        <div class="seg" id="kindSeg"><button type="button" data-kind="indoor">Hallenbad</button><button type="button" data-kind="open">See / Fluss</button></div>
       </div>
     </div>
 
-    <div class="field" id="intensityField">
-      <span class="flabel">Joggen: Intensität</span>
-      <div class="seg" role="group" aria-label="Intensität" id="intSeg">
-        <button data-int="easy">Locker</button>
-        <button data-int="hard">Intensiv</button>
+    <div class="sec card" data-step="3">
+      <h2 class="sec-title">Wie fühlst du dich draussen?</h2>
+      <p class="sec-lead">Damit passt die Kleidung zu dir.</p>
+      <div class="opt">
+        <span class="flabel">Kälteempfinden</span>
+        <div class="seg" id="sensSeg"><button type="button" data-sens="-3">Friere schnell</button><button type="button" data-sens="0">Normal</button><button type="button" data-sens="3">Mir ist schnell warm</button></div>
+        <p class="help" id="sensHelp"></p>
+      </div>
+      <div class="opt">
+        <span class="flabel">Wie lange trainierst du meistens?</span>
+        <div class="stepper"><b id="durSetup">60 Min.</b><span><button type="button" id="durSetupMinus" aria-label="15 Minuten weniger">−</button><button type="button" id="durSetupPlus" aria-label="15 Minuten mehr">+</button></span></div>
       </div>
     </div>
 
-    <div class="field">
-      <span class="flabel">Kälteempfinden</span>
-      <div class="seg" role="group" aria-label="Kälteempfinden" id="sensSeg">
-        <button data-sens="-3">Friere schnell</button>
-        <button data-sens="0">Normal</button>
-        <button data-sens="3">Schnell warm</button>
-      </div>
+    <div class="sec card" data-step="4">
+      <h2 class="sec-title">Was hast du im Schrank?</h2>
+      <p class="sec-lead">Tippe weg, was du nicht hast. RAUS schlägt dann nur deine Kleidung vor.</p>
+      <div id="wardrobe" class="wgroup"></div>
     </div>
 
-    <div class="field">
-      <span class="flabel">Persönliche Warnschwellen</span>
-      <div class="limits">
-        <label for="limRain">Regen: drinnen ab (mm/h)<input class="text" id="limRain" inputmode="decimal"></label>
-        <label for="limGustWarn">Böen: Hinweis ab (km/h)<input class="text" id="limGustWarn" inputmode="numeric"></label>
-        <label for="limGustStop">Böen: verschieben ab (km/h)<input class="text" id="limGustStop" inputmode="numeric"></label>
-        <label for="limLight">Lichtpuffer (Min.)<input class="text" id="limLight" inputmode="numeric"></label>
-      </div>
-      <p class="err" id="limErr" hidden></p>
+    <div class="sec card" data-step="5">
+      <h2 class="sec-title">Wann soll RAUS warnen?</h2>
+      <p class="sec-lead">Deine Grenzen für Regen, Wind und Dunkelheit. Die Standardwerte passen für die meisten.</p>
+      <div class="slider"><div class="row"><label for="limRain">Drinnen bleiben ab Regen von</label><output id="outRain"></output></div>
+        <input type="range" id="limRain" min="1" max="20" step="1"><p class="help">Bei mehr Regen pro Stunde rät RAUS zum Verschieben.</p></div>
+      <div class="slider"><div class="row"><label for="limGustWarn">Warnen ab Böen von</label><output id="outGustWarn"></output></div>
+        <input type="range" id="limGustWarn" min="20" max="80" step="5"><p class="help">Dann zeigt RAUS den Hinweis «Strecke prüfen».</p></div>
+      <div class="slider"><div class="row"><label for="limGustStop">Verschieben ab Böen von</label><output id="outGustStop"></output></div>
+        <input type="range" id="limGustStop" min="25" max="100" step="5"><p class="help">Immer höher als die Warnung.</p></div>
+      <div class="slider"><div class="row"><label for="limLight">Licht einpacken, wenn ich später zurück bin als</label><output id="outLight"></output></div>
+        <input type="range" id="limLight" min="0" max="120" step="15"><p class="help">Endet das Training danach, empfiehlt RAUS Licht und Reflektoren.</p></div>
     </div>
 
-    <button class="primary" id="saveSettings">Speichern</button>
+    <div class="setup-foot">
+      <button class="back" type="button" id="setupBack" hidden>Zurück</button>
+      <button class="primary" type="button" id="setupNext">Speichern</button>
+    </div>
+    <button class="linkbtn" type="button" id="restartSetup">Einrichtung neu starten</button>
   </section>
 
 </div>
@@ -280,20 +458,63 @@ const DEFAULTS = { rain: 5, gustWarn: 40, gustStop: 50, lightBuffer: 30 };
 const CURRENT = ["temperature_2m","apparent_temperature","precipitation","weather_code","wind_speed_10m","wind_gusts_10m","is_day"];
 const HOURLY = [...CURRENT, "precipitation_probability", "rain", "showers"];
 const KEY_SETTINGS = "raus.settings.v4";
+const ALL_SPORTS = ["bike", "run", "swim"];
 const KEY_CACHE = "raus.weather.v1";
 const IN_FRAME = window.self !== window.top;
 
 const DEFAULT_SETTINGS = {
   version: 4, sport: "run", kind: "open", intensity: "easy",
   place: { name: "Frauenfeld", latitude: 47.5536, longitude: 8.8987, timezone: "Europe/Zurich" },
-  duration: 60, sensitivity: 0, thresholds: { ...DEFAULTS }
+  duration: 60, sensitivity: 0, thresholds: { ...DEFAULTS },
+  sports: ["bike", "run", "swim"], wardrobe: {}, setupDone: false
 };
 
-// ---------- Icons ----------
+// Kleiderschrank: genderneutrale Teile pro Sportart. Fehlt ein Teil, nimmt RAUS das nächstbeste.
+const WARDROBE = [
+  { k: "run_short", g: "run", label: "Kurzarmshirt", ic: "shirt" },
+  { k: "run_long", g: "run", label: "Langarmshirt", ic: "shirt" },
+  { k: "hoodie", g: "run", label: "Hoodie", ic: "jacket" },
+  { k: "windjacke", g: "run", label: "Windjacke", ic: "jacket" },
+  { k: "shorts", g: "run", label: "Laufshorts", ic: "pants" },
+  { k: "tights", g: "run", label: "Lange Laufhose", ic: "pants" },
+  { k: "run_gloves", g: "run", label: "Laufhandschuhe", ic: "glove" },
+  { k: "muetze", g: "run", label: "Mütze", ic: "cap" },
+  { k: "stirnband", g: "run", label: "Stirnband", ic: "cap" },
+  { k: "laufkappe", g: "run", label: "Laufkappe", ic: "cap" },
+  { k: "trikot_short", g: "bike", label: "Kurzarmtrikot", ic: "shirt" },
+  { k: "trikot_long", g: "bike", label: "Langarmtrikot", ic: "shirt" },
+  { k: "thermotrikot", g: "bike", label: "Thermotrikot", ic: "shirt" },
+  { k: "armlinge", g: "bike", label: "Armlinge", ic: "shirt" },
+  { k: "bib_short", g: "bike", label: "Kurze Velohose", ic: "pants" },
+  { k: "bib_long", g: "bike", label: "Lange Velohose", ic: "pants" },
+  { k: "beinlinge", g: "bike", label: "Beinlinge", ic: "pants" },
+  { k: "windweste", g: "bike", label: "Windweste", ic: "jacket" },
+  { k: "winterjacke", g: "bike", label: "Winterjacke", ic: "jacket" },
+  { k: "gloves_short", g: "bike", label: "Kurze Handschuhe", ic: "glove" },
+  { k: "gloves_long", g: "bike", label: "Lange Handschuhe", ic: "glove" },
+  { k: "gloves_warm", g: "bike", label: "Warme Handschuhe", ic: "glove" },
+  { k: "unterziehkappe", g: "bike", label: "Unterziehkappe", ic: "cap" },
+  { k: "ueberschuhe", g: "bike", label: "Überschuhe", ic: "shoe" },
+  { k: "regenjacke", g: "all", label: "Regenjacke", ic: "rain" },
+  { k: "halstuch", g: "all", label: "Halstuch", ic: "wind" },
+  { k: "badekleidung", g: "swim", label: "Badekleidung", ic: "swim" },
+  { k: "brille", g: "swim", label: "Brille + Badekappe", ic: "goggles" },
+  { k: "boje", g: "swim", label: "Schwimmboje", ic: "buoy" },
+  { k: "badeschuhe", g: "swim", label: "Badeschuhe", ic: "shoe" }
+];
+const WK = Object.fromEntries(WARDROBE.map(x => [x.k, x]));
+const GROUP_NAME = { run: "Joggen", bike: "Velo", all: "Für alle Sportarten", swim: "Schwimmen" };
+
+// ---------- Linien-Icons ----------
 const I = {
   refresh: "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7",
-  sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
+  sliders: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",
   close: "M6 6l12 12M18 6L6 18",
+  pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  locate: "M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM12 2v3M12 19v3M2 12h3M19 12h3M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  bike: "M5.5 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18.5 20a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5.5 16.5 10 9h6l2.5 7.5M10 9 8.5 6H7M12 16.5 16 9",
+  run: "M14 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM6 21l4-6 3 2v4M8 11l3-4 4 2 2 3h3M11 7l-1 5",
+  swim: "M2 18c2 0 2 1.5 5 1.5s3-1.5 5-1.5 3 1.5 5 1.5 3-1.5 5-1.5M6 14l5-5 4 3M17 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   shirt: "M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z",
   pants: "M7 3h10l1 18h-4l-2-11-2 11H6Z",
   glove: "M8 21v-6l-3-3 1.2-1.2L8 12V5.5a1.2 1.2 0 0 1 2.4 0V11V4.5a1.2 1.2 0 0 1 2.4 0V11V5.5a1.2 1.2 0 0 1 2.4 0V12V8.5a1.2 1.2 0 0 1 2.4 0V15c0 3.5-2 6-5 6Z",
@@ -305,17 +526,13 @@ const I = {
   storm: "M7 14a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17 6.5 3.8 3.8 0 0 1 17 14M12 13l-2 4h4l-2 4",
   light: "M8 2h8v5l-2 3v12h-4V10L8 7ZM12 14v2",
   snow: "M12 2v20M4 7l16 10M20 7 4 17M9 3l3 2 3-2M9 21l3-2 3 2",
-  swim: "M2 19c2 0 2 1.5 5 1.5s3-1.5 5-1.5 3 1.5 5 1.5 3-1.5 5-1.5M7 14l5-5 3 3M16 7.5a2 2 0 1 0 0-.01",
   goggles: "M2 12a3 3 0 0 0 3 3h2.5l2-2h5l2 2H19a3 3 0 0 0 0-6H5a3 3 0 0 0-3 3Z",
   towel: "M5 3h14v18H5ZM5 8h14M9 13h6",
   buoy: "M12 3a9 9 0 1 0 .01 0ZM12 8a4 4 0 1 0 .01 0ZM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
-  scarf: "M6 4h12v4c0 2-3 3-6 3S6 10 6 8ZM10 11v9l3-2v-7",
   waves: "M2 9c2 0 2 2 5 2s3-2 5-2 3 2 5 2 3-2 5-2M2 15c2 0 2 2 5 2s3-2 5-2 3 2 5 2 3-2 5-2",
   moon: "M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10Z",
-  sun: "M12 7.5a4.5 4.5 0 1 0 .01 0ZM12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
-  cloud: "M7 18a5 5 0 0 1-.4-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-1 9Z",
-  cloudsun: "M8 3v1.5M3.5 8H2M4.5 4.5l1 1M11.5 4.5l-1 1M6 11a3 3 0 1 1 5-3M9 20a4 4 0 0 1-.3-8 5 5 0 0 1 9.4 1.5A3.3 3.3 0 0 1 18 20Z",
-  fog: "M7 12a4 4 0 0 1-.3-8A5.5 5.5 0 0 1 17 4.5M3 15h18M3 19h18M6 11h14",
+  umbrella: "M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9ZM12 12v7a2 2 0 0 1-4 0",
+  thermo: "M14 14V5a2 2 0 0 0-4 0v9a4 4 0 1 0 4 0Z",
   warn: "M12 3 2 21h20ZM12 10v5M12 18h0"
 };
 const SYMBOL = {
@@ -323,26 +540,107 @@ const SYMBOL = {
   "lifepreserver":"buoy","jacket":"jacket","tshirt":"shirt","figure.outdoor.cycle":"pants","figure.run":"pants",
   "hand.raised":"glove","cap":"cap","wind":"wind","cloud.rain":"rain","cloud.rain.fill":"rain",
   "cloud.bolt.rain.fill":"storm","snowflake":"snow","flashlight.on.fill":"light","cloud.snow.fill":"snow",
-  "moon.fill":"moon","water.waves":"waves","sun.max.fill":"sun","cloud.sun.fill":"cloudsun","cloud.moon.fill":"moon",
-  "cloud.fill":"cloud","cloud.fog.fill":"fog"
+  "moon.fill":"moon","water.waves":"waves"
 };
-function svg(name) {
+function svg(name, extra = "") {
   const d = I[SYMBOL[name] || name] || I.warn;
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<svg ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 }
-function setWxIcon(name) {
-  const el = document.getElementById("wxIcon");
-  if (el) el.outerHTML = svg(name).replace("<svg", '<svg id="wxIcon"');
+document.querySelectorAll("svg[data-i]").forEach(el => { el.outerHTML = svg(el.dataset.i); });
+
+// Sport-Piktogramme: kräftige Linien, runde Enden, voller Kopf.
+const SPORT_ICON = {
+  swim: `<circle cx="17.6" cy="8.4" r="3"/><path d="M3.2 10.8 9.2 6.2l5.6 5.6" fill="none" stroke-width="3.3"/><path d="M1.8 16.2c1.8-1.4 3.6-1.4 5.4 0s3.6 1.4 5.4 0 3.6-1.4 5.4 0 3.6 1.4 4.8 0M1.8 20.8c1.8-1.4 3.6-1.4 5.4 0s3.6 1.4 5.4 0 3.6-1.4 5.4 0 3.6 1.4 4.8 0" fill="none" stroke-width="2.6"/>`,
+  bike: `<circle cx="17.2" cy="2.8" r="2.7"/><path d="M8.8 11.2 13.6 8.2l2.8 3.4h3M9 11.6l4.4 3.2-.8 4.4" fill="none" stroke-width="3.3"/><circle cx="5.2" cy="18.6" r="3.5" fill="none" stroke-width="2.6"/><circle cx="18.8" cy="18.6" r="3.5" fill="none" stroke-width="2.6"/>`,
+  run: `<circle cx="16.2" cy="3.2" r="2.8"/><path d="M14 8.2 11 14.6M13.6 8.6 9 9.6 7 12.6M14.2 8.8l2.8 3.4 3.2-1.6M11 14.6l4.4 2.6-.4 4.6M11 14.6 8.4 18.6 4.8 21" fill="none" stroke-width="3.3"/>`
+};
+function sportIcon(k, extra = "") {
+  return `<svg ${extra} viewBox="0 0 24 24" overflow="visible" fill="currentColor" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPORT_ICON[k]}</svg>`;
 }
-document.querySelectorAll("svg[data-i]").forEach(el => {
-  el.outerHTML = el.id ? svg(el.dataset.i).replace("<svg", `<svg id="${el.id}"`) : svg(el.dataset.i);
-});
+document.querySelectorAll("svg[data-s]").forEach(el => { el.outerHTML = sportIcon(el.dataset.s); });
+
+// ---------- Wetter-Icons im Glas-Look ----------
+// kind: sun | moon | cloudsun | cloudmoon | cloud | rain | storm | snow | fog
+// onBlue: auf farbigem Grund helle Wolken, auf Weiss bläuliche.
+function starPath(cx, cy, ro, ri, n = 8) {
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? ri : ro, a = Math.PI * i / n - Math.PI / 2;
+    d += (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(2) + " " + (cy + r * Math.sin(a)).toFixed(2);
+  }
+  return d + "Z";
+}
+const CLOUD_BIG = "M18 42h30a10 10 0 0 0 1-20a14 14 0 0 0-27-4a11 11 0 0 0-4 24Z";
+const CLOUD_SMALL = "M17 40h28a9 9 0 0 0 1-18a13 13 0 0 0-25-4a10 10 0 0 0-4 22Z";
+function wxIcon(kind, onBlue) {
+  const front = onBlue ? "url(#gCloud)" : "url(#gCloudW)";
+  const back = onBlue ? "url(#gCloudBack)" : "url(#gCloudWBack)";
+  const sunAt = (cx, cy, ro) => `<g class="sun"><path d="${starPath(cx, cy, ro, ro * .82)}" fill="url(#gSun)" stroke="url(#gSun)" stroke-width="3" stroke-linejoin="round"/><circle cx="${cx}" cy="${cy}" r="${(ro * .64).toFixed(1)}" fill="url(#gSunCore)"/></g>`;
+  const moonAt = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="moonb" d="M20 2a18 18 0 1 0 16 27A15 15 0 0 1 20 2Z" fill="url(#gMoon)"/><path class="twinkle" d="M40 6l1.2 2.8L44 10l-2.8 1.2L40 14l-1.2-2.8L36 10l2.8-1.2Z" fill="#d9ccff"/></g>`;
+  const bigCloud = (dy = 0) => `<g transform="translate(0 ${dy})"><path class="cloud" d="${CLOUD_BIG}" transform="translate(13 -9) scale(.72)" fill="${back}"/><path class="cloud" d="${CLOUD_BIG}" fill="${front}" filter="url(#fSoft)"/></g>`;
+  const smallCloud = `<path class="cloud" d="${CLOUD_SMALL}" transform="translate(9 6) scale(.86)" fill="${front}" filter="url(#fSoft)"/>`;
+  const drop = (x, y) => `<path class="drop" d="M${x} ${y}c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6Z" fill="url(#gDrop)"/>`;
+  const flake = (x, y) => `<circle class="flake" cx="${x}" cy="${y}" r="2.4" fill="${onBlue ? "#fff" : "#a9b9ee"}"/>`;
+  const bolt = `<path class="bolt" d="M35 29l-8 11h6l-3 8 10-12h-6l3-7Z" fill="url(#gBolt)" filter="url(#fGlow)"/>`;
+  const fogLine = (x1, x2, y) => `<path class="fogl" d="M${x1} ${y}H${x2}" stroke="${front}" stroke-width="5" stroke-linecap="round"/>`;
+  const parts = {
+    sun: sunAt(32, 24, 19),
+    moon: moonAt(10, 4, 1),
+    cloudsun: sunAt(24, 17, 14) + smallCloud,
+    cloudmoon: moonAt(2, 0, .8) + smallCloud,
+    cloud: bigCloud(),
+    rain: bigCloud(-5) + `<g>${drop(24, 38)}${drop(33, 40)}${drop(42, 38)}</g>`,
+    storm: bigCloud(-6) + bolt,
+    snow: bigCloud(-5) + `<g>${flake(24, 42)}${flake(33, 44)}${flake(42, 42)}</g>`,
+    fog: bigCloud(-8) + `<g>${fogLine(10, 46, 40)}${fogLine(18, 54, 46)}</g>`
+  };
+  return `<svg class="anim" viewBox="0 0 64 48" overflow="visible" aria-hidden="true">${parts[kind] || parts.cloud}</svg>`;
+}
+// Farbe pro Wetter: [hell, Akzent, zart]. Der Akzent färbt die ganze App.
+const SKY = {
+  sun: ["#6ec6fa", "#2f86ea", "#e3f2fd"],
+  cloudsun: ["#58a4f5", "#3366e0", "#e6eefc"],
+  cloud: ["#7584f4", "#4655e2", "#e9ebfd"],
+  fog: ["#8a96d6", "#5864b2", "#eceef8"],
+  rain: ["#7562ea", "#4b39c4", "#ece9fc"],
+  storm: ["#6559ec", "#3a2ebf", "#e9e7fb"],
+  snow: ["#8fa0f7", "#5566e4", "#eceffd"],
+  moon: ["#6a3ae0", "#3b1aa6", "#ede7fb"],
+  cloudmoon: ["#6a3ae0", "#3b1aa6", "#ede7fb"],
+  base: ["#4a66ff", "#2747e8", "#e9edff"]
+};
+function applySky(kind) {
+  const [light, accent, soft] = SKY[kind] || SKY.base;
+  const r = document.documentElement.style;
+  r.setProperty("--sky1", light); r.setProperty("--blue", accent); r.setProperty("--blue-soft", soft);
+}
+function wxKind(code, day) {
+  if (code >= 95) return "storm";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+  if (code >= 51) return "rain";
+  if (code >= 45) return "fog";
+  if (code === 3) return "cloud";
+  if (code > 0) return day ? "cloudsun" : "cloudmoon";
+  return day ? "sun" : "moon";
+}
+function weatherWord(code) {
+  if (code >= 95) return "Gewitter";
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return "Schnee";
+  if (code >= 80) return "Schauer";
+  if (code >= 61) return "Regen";
+  if (code >= 51) return "Niesel";
+  if (code >= 45) return "Nebel";
+  if (code === 3) return "Bedeckt";
+  if (code > 0) return "Wolkig";
+  return "Klar";
+}
 
 // ---------- Speicher ----------
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 };
+const clone = o => JSON.parse(JSON.stringify(o));
 function limits(s) { return { ...DEFAULTS, ...(s.thresholds || {}) }; }
 function validLimits(t) {
   return Number.isFinite(t.rain) && t.rain >= 0.5 && t.rain <= 30 &&
@@ -352,9 +650,16 @@ function validLimits(t) {
 }
 function loadSettings() {
   const s = store.get(KEY_SETTINGS);
-  if (!s || !SPORT[s.sport] || !s.place || !Number.isFinite(s.place.latitude)) return structuredClone(DEFAULT_SETTINGS);
-  return { ...structuredClone(DEFAULT_SETTINGS), ...s, thresholds: limits(s) };
+  if (!s || !SPORT[s.sport] || !s.place || !Number.isFinite(s.place.latitude)) return clone(DEFAULT_SETTINGS);
+  // Wer schon Einstellungen hat (ältere Version), muss nicht neu einrichten.
+  const out = { ...clone(DEFAULT_SETTINGS), setupDone: true, ...s, thresholds: limits(s) };
+  out.sports = (Array.isArray(out.sports) ? out.sports : ALL_SPORTS).filter(x => SPORT[x]);
+  if (!out.sports.length) out.sports = [...ALL_SPORTS];
+  if (!out.sports.includes(out.sport)) out.sport = out.sports[0];
+  out.wardrobe = out.wardrobe && typeof out.wardrobe === "object" ? out.wardrobe : {};
+  return out;
 }
+const FIRST_RUN = !store.get(KEY_SETTINGS);
 let S = loadSettings();
 function saveSettings() { store.set(KEY_SETTINGS, S); }
 
@@ -431,14 +736,25 @@ function summarize(data, s, start) {
 // ---------- Empfehlungen (unverändert portiert) ----------
 function recommend(s, w) {
   const items = [], hints = [];
-  const add = (symbol, short, full = short, priority = 5) => items.push({ symbol, short, full, priority });
+  const add = (symbol, short, det = "", priority = 5) => items.push({ key: symbol, symbol, short, det, priority });
   const hint = (symbol, short, full, stop = false) => hints.push({ symbol, short, full, stop });
 
+  // Kleiderschrank: erstes vorhandenes Teil nehmen. Fehlt alles, Kernteile trotzdem zeigen.
+  const owned = k => !(s.wardrobe && s.wardrobe[k] === false);
+  const wear = (prio, det, ...keys) => {
+    const k = keys.find(owned);
+    const core = prio <= 2 || keys[0] === "regenjacke";
+    if (!k && !core) return;
+    const key = k || keys[0], it = WK[key];
+    if (items.some(x => x.key === key)) return;
+    items.push({ key, symbol: it.ic, short: it.label, det: k ? det : "Nicht im Schrank", priority: prio, missing: !k });
+  };
+
   if (s.sport === "swim" && s.kind === "indoor") {
-    add("figure.pool.swim", "Badekleidung", "Badeanzug oder Badehose", 1);
-    add("eyeglasses", "Brille + Kappe", "Schwimmbrille und Badekappe", 2);
-    add("square", "Handtuch", "Handtuch und trockene Kleidung", 3);
-    add("shoe", "Badeschuhe", "Badeschuhe", 4);
+    wear(1, "", "badekleidung");
+    wear(2, "", "brille");
+    add("towel", "Handtuch", "Handtuch und trockene Kleidung", 3);
+    wear(4, "", "badeschuhe");
     return { items, hints, stop: false };
   }
 
@@ -458,38 +774,46 @@ function recommend(s, w) {
   if (w.wet || w.rainChance >= 40) hint("cloud.rain.fill", "Regen erwartet", "Regen möglich oder erwartet; Kleidung und Strecke anpassen.");
 
   if (s.sport === "swim") {
-    add("figure.open.water.swim", "Badekleidung", "Badeanzug oder Badehose", 1);
-    add("eyeglasses", "Brille + Kappe", "Schwimmbrille und Badekappe", 2);
-    add("lifepreserver", "Schwimmboje", "Gut sichtbare Schwimmboje", 3);
-    add("jacket", "Trockene Kleidung", "Handtuch und warme, trockene Kleidung für danach", 4);
+    wear(1, "", "badekleidung");
+    wear(2, "", "brille");
+    wear(3, "Gut sichtbar", "boje");
+    add("jacket", "Trockene Kleidung", "Für danach", 4);
     if (w.light) hint("moon.fill", "Dunkel: verschieben", "Freiwasserschwimmen bei Dunkelheit besser verschieben.", true);
     if (w.wind >= 20 || w.gust >= 35) hint("water.waves", "Wasserlage prüfen", "Wind, Wellen und lokale Hinweise prüfen.");
   } else {
     const temp = w.feel + s.sensitivity + (s.sport === "bike" ? -2 : s.intensity === "hard" ? 5 : 2);
     if (s.sport === "bike") {
-      add("tshirt",
-        temp < 5 ? "Thermotrikot" : temp < 13 ? "Langarmtrikot" : temp < 18 ? "Trikot + Armlinge" : "Kurzarmtrikot",
-        temp < 5 ? "Thermo-Langarmtrikot und Baselayer" : temp < 13 ? "Langarmtrikot" : temp < 18 ? "Kurzarmtrikot und Armlinge" : "Kurzarmtrikot", 1);
-      add("figure.outdoor.cycle",
-        temp < 10 ? "Lange Velohose" : temp < 16 ? "Hose + Beinlinge" : "Kurze Velohose",
-        temp < 10 ? "Lange Velohose" : temp < 16 ? "Kurze Velohose und Beinlinge" : "Kurze Velohose", 2);
-      add("hand.raised",
-        temp < 6 ? "Warme Handschuhe" : temp < 14 ? "Lange Handschuhe" : "Kurze Handschuhe",
-        temp < 6 ? "Warme Langfingerhandschuhe" : temp < 14 ? "Dünne Langfingerhandschuhe" : "Kurze Velohandschuhe", 5);
-      if (temp < 10) add("cap", "Unterziehkappe", "Dünne Kappe unter dem Helm", 6);
-      if (temp < 10 || w.wet) add("shoe", "Überschuhe", temp < 5 ? "Warme Überschuhe" : "Leichte Überschuhe", 6);
-      if (temp < 18 || w.wind >= 20) add("jacket", temp < 5 ? "Winterjacke" : "Windweste", temp < 5 ? "Winddichte Winterjacke" : "Windweste für Wind und Abfahrten", 4);
+      if (temp < 5) wear(1, "Mit Baselayer darunter", "thermotrikot", "trikot_long", "run_long");
+      else if (temp < 13) wear(1, "", "trikot_long", "thermotrikot", "run_long");
+      else if (temp < 18 && owned("armlinge") && owned("trikot_short")) { wear(1, "", "trikot_short"); wear(1, "", "armlinge"); }
+      else if (temp < 18) wear(1, "", "trikot_long", "trikot_short", "run_long");
+      else wear(1, "", "trikot_short", "run_short");
+      if (temp < 10) wear(2, "", "bib_long", "tights");
+      else if (temp < 16 && owned("beinlinge") && owned("bib_short")) { wear(2, "", "bib_short"); wear(2, "", "beinlinge"); }
+      else if (temp < 16) wear(2, "", "bib_long", "bib_short");
+      else wear(2, "", "bib_short", "shorts");
+      if (temp < 6) wear(5, "", "gloves_warm", "gloves_long", "run_gloves");
+      else if (temp < 14) wear(5, "", "gloves_long", "gloves_warm", "run_gloves");
+      else wear(5, "", "gloves_short", "gloves_long");
+      if (temp < 10) wear(6, "Unter dem Helm", "unterziehkappe", "stirnband", "muetze");
+      if (temp < 10 || w.wet) wear(6, temp < 5 ? "Warme Variante" : "Leichte Variante", "ueberschuhe");
+      if (temp < 5) wear(4, "Winddicht", "winterjacke", "windweste", "windjacke");
+      else if (temp < 18 || w.wind >= 20) wear(4, "Für Wind und Abfahrten", "windweste", "windjacke", "winterjacke");
     } else {
       // Joggen: persönliche Oberteil-Regeln nach tiefster tatsächlicher Temperatur.
-      add("tshirt", w.min <= 17 ? "Langarmshirt" : "Kurzarmshirt", w.min <= 17 ? "Langarm-Laufshirt" : "Kurzarm-Laufshirt", 1);
-      add("figure.run", temp < 11 ? "Trainerhose" : "Laufshorts", temp < 11 ? "Lange Trainerhose" : "Laufshorts", 2);
-      if (w.min < 10) add("jacket", "Hoodie", "Sport-Hoodie über dem Langarmshirt", 3);
-      if (temp < 10) add("hand.raised", "Handschuhe", temp < 4 ? "Warme Laufhandschuhe" : "Dünne Laufhandschuhe", 5);
-      if (temp < 11 || w.wet) add("cap", temp < 5 ? "Mütze" : temp < 11 ? "Stirnband" : "Laufkappe");
-      if (temp < 3 || w.wind >= 20) add("jacket", "Windjacke", "Leichte, atmungsaktive Windjacke", 4);
+      if (w.min <= 17) wear(1, "", "run_long", "trikot_long", "hoodie");
+      else wear(1, "", "run_short", "trikot_short");
+      if (temp < 11) wear(2, "", "tights", "bib_long");
+      else wear(2, "", "shorts", "bib_short");
+      if (w.min < 10) wear(3, "Über dem Langarmshirt", "hoodie", "windjacke");
+      if (temp < 10) wear(5, temp < 4 ? "Warme Variante" : "Dünne Variante", "run_gloves", "gloves_long", "gloves_warm");
+      if (temp < 5) wear(6, "", "muetze", "stirnband");
+      else if (temp < 11) wear(6, "", "stirnband", "muetze");
+      else if (w.wet) wear(6, "", "laufkappe", "stirnband");
+      if (temp < 3 || w.wind >= 20) wear(4, "Leicht und atmungsaktiv", "windjacke", "regenjacke");
     }
-    if (temp < 10 && w.wind >= 15) add("wind", "Halstuch", "Dünnes Halstuch als Windschutz", 6);
-    if (w.wet || w.rainChance >= 40) add("cloud.rain", "Regenjacke", "Leichte Regenjacke", 0);
+    if (temp < 10 && w.wind >= 15) wear(6, "Als Windschutz", "halstuch");
+    if (w.wet || w.rainChance >= 40) wear(0, "", "regenjacke", "windjacke");
   }
 
   items.sort((a, b) => a.priority - b.priority);
@@ -498,54 +822,45 @@ function recommend(s, w) {
 }
 
 // ---------- Hilfen ----------
+const $ = id => document.getElementById(id);
+function setHTML(id, html) { const el = $(id); if (el.innerHTML !== html) el.innerHTML = html; }
+function setText(id, text, animate) {
+  const el = $(id);
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (animate) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tagText = short => short.includes(":") ? short.split(":")[0] : short;
 function clock(epoch) {
   return new Intl.DateTimeFormat("de-CH", { timeZone: S.place.timezone, hour: "2-digit", minute: "2-digit" }).format(new Date(epoch * 1000));
 }
-function weatherSymbol(code, day) {
-  if (code >= 95) return "cloud.bolt.rain.fill";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "cloud.snow.fill";
-  if (code >= 51) return "cloud.rain.fill";
-  if (code >= 45) return "cloud.fog.fill";
-  if (code === 3) return "cloud.fill";
-  if (code > 0) return day ? "cloud.sun.fill" : "cloud.moon.fill";
-  return day ? "sun.max.fill" : "moon.fill";
+function dateLabel(epoch) {
+  return new Intl.DateTimeFormat("de-CH", { timeZone: S.place.timezone, weekday: "long", day: "numeric", month: "long" }).format(new Date(epoch * 1000));
 }
-function weatherWord(code) {
-  if (code >= 95) return "Gewitter";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "Schnee";
-  if (code >= 80) return "Schauer";
-  if (code >= 61) return "Regen";
-  if (code >= 51) return "Niesel";
-  if (code >= 45) return "Nebel";
-  if (code === 3) return "Bedeckt";
-  if (code > 0) return "Wolkig";
-  return "Klar";
-}
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-// Beispielprognose nur für die Vorschau in einem Rahmen, wo kein Netz erlaubt ist.
+// Beispielprognose nur für eine Vorschau in einem Rahmen, wo kein Netz erlaubt ist.
 function sampleData() {
   const now = Math.floor(Date.now() / 1000);
   const c0 = now - (now % 900);
   const h0 = now - (now % 3600) - 3600;
   const time = Array.from({ length: 48 }, (_, i) => h0 + i * 3600);
-  const temps = time.map((_, i) => 9 - i * 0.3);
+  const temps = time.map((_, i) => 6 + Math.min(i, 5) * 0.5);
   const day0 = h0 - ((h0 + 3600) % 86400);
   return {
-    current: { time: c0, temperature_2m: 9, apparent_temperature: 6.5, precipitation: 0, weather_code: 3, wind_speed_10m: 14, wind_gusts_10m: 31, is_day: 1 },
+    current: { time: c0, temperature_2m: 6, apparent_temperature: 2, precipitation: 0, weather_code: 3, wind_speed_10m: 12, wind_gusts_10m: 30, is_day: 1 },
     hourly: {
-      time, temperature_2m: temps, apparent_temperature: temps.map(t => t - 2.5),
-      precipitation: time.map((_, i) => i === 3 ? 0.2 : 0), weather_code: time.map((_, i) => i === 3 ? 61 : 3),
-      wind_speed_10m: time.map(() => 15), wind_gusts_10m: time.map(() => 32), is_day: time.map(() => 1),
-      precipitation_probability: time.map((_, i) => i < 2 ? 20 : 45), rain: time.map((_, i) => i === 3 ? 0.2 : 0), showers: time.map(() => 0)
+      time, temperature_2m: temps, apparent_temperature: temps.map(t => t - 4),
+      precipitation: time.map(() => 0), weather_code: time.map((_, i) => i % 3 ? 2 : 3),
+      wind_speed_10m: time.map(() => 14), wind_gusts_10m: time.map(() => 32), is_day: time.map(() => 1),
+      precipitation_probability: time.map(() => 0), rain: time.map(() => 0), showers: time.map(() => 0)
     },
     daily: { sunrise: [day0 + 7 * 3600, day0 + 31 * 3600, day0 + 55 * 3600], sunset: [day0 + 17 * 3600, day0 + 41 * 3600, day0 + 65 * 3600] }
   };
 }
 
 // ---------- Zustand und Ablauf ----------
-let raw = null;        // { data, fetchedAt, placeKey, source }
+let raw = null;
 let loading = false;
 const placeKey = p => p.latitude.toFixed(3) + "," + p.longitude.toFixed(3);
 
@@ -565,9 +880,8 @@ async function refresh(force = false) {
   render();
   try {
     const data = await fetchForecast(S.place);
-    raw = { data, fetchedAt: Date.now(), placeKey: placeKey(S.place), source: "live" };
+    raw = { data, fetchedAt: Date.now(), placeKey: placeKey(S.place), source: "live", error: null };
     store.set(KEY_CACHE, { data, fetchedAt: raw.fetchedAt, placeKey: raw.placeKey });
-    raw.error = null;
   } catch (e) {
     const fallback = cachedRaw();
     if (fallback) raw = { ...fallback, error: e.message };
@@ -590,7 +904,6 @@ function compute() {
     const w = summarize(raw.data, S, now);
     return { w, rec: recommend(S, w), start: now, stale: false };
   } catch (_) {
-    // Ältere Daten: Empfehlung für den Zeitpunkt der letzten Abfrage zeigen.
     try {
       const t = raw.data.current.time;
       const w = summarize(raw.data, S, t);
@@ -599,83 +912,123 @@ function compute() {
   }
 }
 
+// ---------- Darstellung ----------
+function renderHours(start, end) {
+  const h = raw && raw.data && raw.data.hourly;
+  if (!h) { $("hours").hidden = true; return; }
+  const first = start - (start % 3600);
+  const last = Math.max(first + 3 * 3600, end);
+  const cols = [];
+  h.time.forEach((t, i) => {
+    if (t >= first && t <= last && cols.length < 8) {
+      const on = t + 3600 > start && t < end;
+      const code = h.weather_code[i];
+      cols.push(`<div class="h${on ? " on" : ""}"><b>${clock(t)}</b>${wxIcon(wxKind(code, h.is_day[i]), on)}<span class="t">${Math.round(h.temperature_2m[i])}°</span></div>`);
+    }
+  });
+  $("hours").hidden = !cols.length;
+  setHTML("hours", cols.join(""));
+}
+
 function render() {
-  // Steuerelemente
-  document.querySelectorAll("#sportSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.sport === S.sport)));
-  $("durVal").textContent = S.duration + " Min.";
+  document.querySelectorAll("#sportSeg .sport").forEach(b => {
+    b.hidden = !S.sports.includes(b.dataset.sport);
+    b.setAttribute("aria-pressed", String(b.dataset.sport === S.sport));
+  });
+  $("sportSeg").style.justifyContent = S.sports.length < 3 ? "space-evenly" : "";
+  $("durVal").textContent = S.duration;
+  $("placeName").textContent = S.place.name;
 
   const m = compute();
-  const hero = $("verdict"), sub = $("sub"), status = $("status");
+  const card = $("verdictCard"), status = $("status");
   status.className = "status";
 
   if (!m || m.error) {
-    $("temp").textContent = "–°";
-    $("wxLine").textContent = S.place.name;
-    hero.textContent = loading ? "…" : "Kein Wetter";
-    hero.className = "verdict stop";
-    sub.textContent = loading ? "Lade Wetter für " + S.place.name + " …" : (raw && raw.error) || (m && m.error) || "Noch keine Daten.";
+    $("datePill").textContent = dateLabel(Date.now() / 1000);
+    applySky("cloud");
+    setHTML("heroIcon", wxIcon("cloud", true));
+    $("temp").textContent = "–°"; $("temp").className = "big";
+    $("heroSub").textContent = loading ? "Lade Wetter …" : "Keine Daten";
+    card.className = "card verdict empty";
+    $("tag").textContent = loading ? "Moment" : "Offline";
+    $("verdict").textContent = loading ? "…" : "Kein Wetter";
+    $("vsub").textContent = loading ? "Lade Wetter für " + S.place.name + " …" : ((raw && raw.error) || (m && m.error) || "Noch keine Daten.");
+    $("vnotes").innerHTML = ""; $("hours").hidden = true;
+    $("outfit").innerHTML = ""; $("outfitTitle").hidden = true; $("outfit").hidden = true;
     status.textContent = loading ? "" : "Mit Netz neu laden.";
-    $("outfit").innerHTML = ""; $("hintsWrap").hidden = true; $("factsWrap").hidden = true;
     $("fine").innerHTML = fineText(null);
     return;
   }
+  $("outfitTitle").hidden = false; $("outfit").hidden = false;
 
-  const { w, rec, start, stale } = m;
+  const { w, rec, start } = m;
   const end = start + S.duration * 60;
+  $("datePill").textContent = dateLabel(start);
 
+  // Wetterkarte
   if (w) {
-    setWxIcon(weatherSymbol(w.current.weather_code, w.current.is_day));
-    $("temp").textContent = Math.round(w.current.temperature_2m) + "°";
-    $("wxLine").textContent = weatherWord(w.current.weather_code) + " · Wind " + Math.round(w.current.wind_speed_10m) + " km/h · " + S.place.name;
+    const kind = wxKind(w.current.weather_code, w.current.is_day);
+    applySky(kind);
+    setHTML("heroIcon", wxIcon(kind, true));
+    setText("temp", Math.round(w.current.temperature_2m) + "°", true); $("temp").className = "big";
+    $("heroSub").textContent = weatherWord(w.current.weather_code) + " · gefühlt " + Math.round(w.feel) + "°";
   } else {
-    setWxIcon("swim");
-    $("temp").textContent = "Hallenbad";
-    $("wxLine").textContent = "";
+    applySky("base");
+    setHTML("heroIcon", `<span style="color:#fff">${sportIcon("swim", 'width="84" height="84"')}</span>`);
+    $("temp").textContent = "Hallenbad"; $("temp").className = "big word";
+    $("heroSub").textContent = "Kein Wetter nötig";
   }
 
+  // Urteil: passt, passt mit Hinweis, verschieben
+  const span = SPORT[S.sport] + " " + clock(start) + "–" + clock(end);
   if (rec.stop) {
-    hero.textContent = "Verschieben";
-    hero.className = "verdict stop";
-    sub.textContent = "Outdoor-Training ist nicht empfohlen. " + rec.hints[0].full;
+    const first = rec.hints[0];
+    card.className = "card verdict stop";
+    $("tag").textContent = tagText(first.short);
+    setText("verdict", "VERSCHIEBEN", true);
+    $("vsub").textContent = span + " · besser drinnen";
+  } else if (rec.hints.length) {
+    card.className = "card verdict warn";
+    $("tag").textContent = tagText(rec.hints[0].short);
+    setText("verdict", "RAUS", true);
+    $("vsub").textContent = span + " · mit Hinweis";
   } else {
-    hero.textContent = "Raus";
-    hero.className = "verdict go";
-    sub.textContent = SPORT[S.sport] + " " + clock(start) + "–" + clock(end) + ". Das passt, so ziehst du dich an:";
+    card.className = "card verdict";
+    $("tag").textContent = "Jetzt";
+    setText("verdict", "RAUS", true);
+    $("vsub").textContent = span + " · passt";
   }
 
-  // Status
-  if (raw && raw.source === "sample") {
-    status.textContent = "Beispieldaten · in der Vorschau ist kein Wetterdienst erreichbar";
-    status.className = "status warn";
-  } else if (w && (stale || (raw && raw.error))) {
-    status.textContent = "Offline · Stand " + clock(w.current.time) + (stale ? " · Empfehlung für diesen Zeitpunkt" : "");
-    status.className = "status warn";
-  } else if (w) {
-    status.textContent = (loading ? "Aktualisiere … " : "") + "Wetterstand " + clock(w.current.time);
-  } else {
-    status.textContent = S.duration + " Minuten";
-  }
+  // Hinweise als kurze Notizen in der Karte (der erste steckt schon im Tag)
+  const notes = rec.hints.slice(1, 3).map(h => `<span class="note">${svg(h.symbol)}${esc(h.short)}</span>`);
+  if (w && !rec.stop) notes.push(`<span class="note">${svg("wind")}Böen ${Math.round(w.gust)} km/h · Regen ${Math.round(w.rainChance)}&nbsp;%</span>`);
+  setHTML("vnotes", notes.join(""));
+
+  // Stunden
+  if (w) renderHours(start, end); else $("hours").hidden = true;
 
   // Outfit
   $("outfitTitle").textContent = rec.stop ? "Falls du trotzdem gehst" : "Anziehen & mitnehmen";
   $("outfit").className = "outfit" + (rec.stop ? " dim" : "");
-  $("outfit").innerHTML = rec.items.map(i =>
-    `<li class="${i.symbol.startsWith("cloud.rain") ? "rain" : ""}">${svg(i.symbol)}<span>${esc(i.full)}</span></li>`).join("");
+  setHTML("outfit", rec.items.map(i => {
+    const det = i.det ? `<span class="det">${esc(i.det)}</span>` : "";
+    const cls = "o" + (i.key === "regenjacke" ? " rain" : "") + (i.missing ? " missing" : "");
+    return `<li class="${cls}"><span class="ic">${svg(i.symbol)}</span><span class="txt"><span class="name">${esc(i.short)}</span>${det}</span></li>`;
+  }).join(""));
 
-  // Hinweise
-  $("hintsWrap").hidden = !rec.hints.length;
-  $("hints").innerHTML = rec.hints.map(h => `<li class="${h.stop ? "stop" : ""}">${svg(h.symbol)}<span>${esc(h.full)}</span></li>`).join("");
-
-  // Fakten
-  $("factsWrap").hidden = !w;
-  if (w) {
-    $("facts").innerHTML = [
-      ["Temperatur", Math.round(w.min) + "–" + Math.round(w.max) + " °C"],
-      ["Gefühlt min.", Math.round(w.feel) + " °C"],
-      ["Wind / Böen", Math.round(w.wind) + " / " + Math.round(w.gust) + " km/h"],
-      ["Regen", w.rainRate.toFixed(1) + " mm/h · " + Math.round(w.rainChance) + " %"]
-    ].map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  // Stand
+  if (raw && raw.source === "sample") {
+    status.textContent = "Beispieldaten · in der Vorschau ist kein Wetterdienst erreichbar";
+    status.className = "status warn";
+  } else if (w && (m.stale || (raw && raw.error))) {
+    status.textContent = "Offline · Stand " + clock(w.current.time) + (m.stale ? " · Empfehlung für diesen Zeitpunkt" : "");
+    status.className = "status warn";
+  } else if (w) {
+    status.textContent = (loading ? "Aktualisiere … " : "") + "Wetterstand " + clock(w.current.time);
+  } else {
+    status.textContent = "";
   }
+
   $("fine").innerHTML = fineText(w);
 }
 
@@ -690,6 +1043,7 @@ function fineText(w) {
   if (w && !w.sunOK) p.push("Sonnenzeiten fehlen: Licht wird vorsorglich empfohlen.");
   p.push("Bei Donner Schutz in einem festen Gebäude suchen und mindestens 30 Minuten nach dem letzten Donner warten.");
   if (S.sport === "swim" && S.kind !== "indoor") p.push("Die Lufttemperatur ersetzt keine Wassertemperatur. Wassertemperatur, Strömung und lokale Bedingungen prüfen. Neoprenbedarf und sichere Schwimmdauer werden nicht beurteilt.");
+  p.push("Fehlt ein Teil in deinem Kleiderschrank, schlägt RAUS das nächstbeste vor. Den Schrank änderst du in den Einstellungen.");
   p.push('Kleidung sind Komfort-Faustregeln. Wetter: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Orte: GeoNames');
   return p.map(x => `<p>${x}</p>`).join("");
 }
@@ -700,37 +1054,137 @@ $("sportSeg").addEventListener("click", e => {
   if (!b) return;
   S.sport = b.dataset.sport; saveSettings(); refresh();
 });
-function setDuration(n) {
-  S.duration = Math.min(720, Math.max(15, n)); saveSettings(); render();
-}
+function setDuration(n) { S.duration = Math.min(720, Math.max(15, n)); saveSettings(); render(); }
 $("durMinus").addEventListener("click", () => setDuration(S.duration - 15));
 $("durPlus").addEventListener("click", () => setDuration(S.duration + 15));
 $("refresh").addEventListener("click", () => refresh(true));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
 
-// ---------- Einstellungen ----------
-let draft = null;
-function segSync() {
+// ---------- Einrichtung & Einstellungen ----------
+// Ein Formular für beides: beim ersten Start Schritt für Schritt, danach alles auf einer Seite.
+let draft = null, wizard = false, stepIdx = 0;
+const STEPS = [0, 1, 2, 3, 4, 5];
+const secs = () => [...document.querySelectorAll("#setup .sec")];
+const sensText = { "-3": "RAUS rechnet 3 °C kälter und empfiehlt eher wärmer.", "0": "RAUS rechnet mit der gefühlten Temperatur.", "3": "RAUS rechnet 3 °C wärmer und empfiehlt eher leichter." };
+const rainWord = v => v <= 2 ? "leichter Regen" : v <= 5 ? "kräftiger Regen" : v <= 10 ? "starker Regen" : "Wolkenbruch";
+const gustWord = v => v < 40 ? "spürbar" : v < 60 ? "stark" : "stürmisch";
+
+function syncSetup() {
+  const t = draft.thresholds;
+  $("placeChosen").textContent = draft.place.name;
+  document.querySelectorAll("#sportPick button").forEach(b => b.setAttribute("aria-pressed", String(draft.sports.includes(b.dataset.sp))));
+  $("optRun").hidden = !draft.sports.includes("run");
+  $("optSwim").hidden = !draft.sports.includes("swim");
   document.querySelectorAll("#kindSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kind === draft.kind)));
   document.querySelectorAll("#intSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.int === draft.intensity)));
   document.querySelectorAll("#sensSeg button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.sens) === draft.sensitivity)));
+  $("sensHelp").textContent = sensText[String(draft.sensitivity)];
+  $("durSetup").textContent = draft.duration + " Min.";
+  // Kleiderschrank nach gewählten Sportarten
+  const groups = ["run", "bike", "all", "swim"].filter(g => g === "all" ? draft.sports.some(x => x !== "swim") : draft.sports.includes(g));
+  setHTML("wardrobe", groups.map(g => `<h3>${GROUP_NAME[g]}</h3><div class="chips">` +
+    WARDROBE.filter(x => x.g === g).map(x => `<button type="button" class="chip" data-w="${x.k}" aria-pressed="${draft.wardrobe[x.k] !== false}">${svg(x.ic)}${esc(x.label)}</button>`).join("") +
+    `</div>`).join(""));
+  // Regler
+  $("limRain").value = Math.round(t.rain); $("outRain").textContent = Math.round(t.rain) + " mm/h · " + rainWord(t.rain);
+  $("limGustWarn").value = t.gustWarn; $("outGustWarn").textContent = t.gustWarn + " km/h · " + gustWord(t.gustWarn);
+  $("limGustStop").value = t.gustStop; $("outGustStop").textContent = t.gustStop + " km/h · " + gustWord(t.gustStop);
+  $("limLight").value = t.lightBuffer; $("outLight").textContent = t.lightBuffer ? t.lightBuffer + " Min. vor Sonnenuntergang" : "Sonnenuntergang";
 }
-function openSettings() {
-  draft = structuredClone(S);
-  $("placeInput").value = draft.place.name;
-  $("placeResults").innerHTML = ""; $("placeErr").hidden = true; $("limErr").hidden = true;
-  const t = limits(draft);
-  $("limRain").value = String(t.rain).replace(".", ",");
-  $("limGustWarn").value = t.gustWarn; $("limGustStop").value = t.gustStop; $("limLight").value = t.lightBuffer;
-  segSync();
-  $("main").hidden = true; $("settings").hidden = false; window.scrollTo(0, 0);
+
+function showStep() {
+  const cur = STEPS[stepIdx];
+  secs().forEach(el => el.classList.toggle("cur", Number(el.dataset.step) === cur));
+  $("dots").innerHTML = STEPS.map((_, i) => `<i class="${i === stepIdx ? "on" : ""}"></i>`).join("");
+  $("setupBack").hidden = stepIdx === 0;
+  $("setupNext").textContent = stepIdx === 0 ? "Los geht's" : stepIdx === STEPS.length - 1 ? "Fertig" : "Weiter";
+  window.scrollTo(0, 0);
 }
-function closeSettings() { $("settings").hidden = true; $("main").hidden = false; }
-$("openSettings").addEventListener("click", openSettings);
-$("closeSettings").addEventListener("click", closeSettings);
-$("kindSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.kind = b.dataset.kind; segSync(); } });
-$("intSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.intensity = b.dataset.int; segSync(); } });
-$("sensSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.sensitivity = Number(b.dataset.sens); segSync(); } });
+
+function openSetup(asWizard) {
+  wizard = asWizard;
+  draft = clone(S);
+  draft.thresholds = limits(draft);
+  $("placeInput").value = ""; $("placeResults").innerHTML = ""; $("placeErr").hidden = true;
+  $("setup").classList.toggle("wizard", wizard);
+  $("setupTitle").textContent = wizard ? "" : "Einstellungen";
+  $("dots").hidden = !wizard;
+  $("closeSettings").hidden = wizard;
+  $("restartSetup").hidden = wizard;
+  $("setupBack").hidden = true;
+  $("setupNext").textContent = "Speichern";
+  stepIdx = 0;
+  syncSetup();
+  if (wizard) showStep();
+  $("main").hidden = true; $("setup").hidden = false; window.scrollTo(0, 0);
+}
+function closeSetup() { $("setup").hidden = true; $("main").hidden = false; }
+
+function commitSetup() {
+  const placeChanged = placeKey(draft.place) !== placeKey(S.place);
+  if (!draft.sports.includes(draft.sport)) draft.sport = draft.sports[0];
+  S = { ...draft, setupDone: true };
+  saveSettings();
+  if (placeChanged) raw = null;
+  closeSetup();
+  refresh(placeChanged);
+}
+
+$("openSettings").addEventListener("click", () => openSetup(false));
+$("closeSettings").addEventListener("click", closeSetup);
+$("restartSetup").addEventListener("click", () => openSetup(true));
+$("setupNext").addEventListener("click", () => {
+  if (!wizard) { commitSetup(); return; }
+  if (stepIdx < STEPS.length - 1) { stepIdx++; showStep(); } else commitSetup();
+});
+$("setupBack").addEventListener("click", () => { if (stepIdx > 0) { stepIdx--; showStep(); } });
+
+$("sportPick").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.sp, has = draft.sports.includes(k);
+  if (has && draft.sports.length === 1) return; // mindestens eine
+  draft.sports = has ? draft.sports.filter(x => x !== k) : ALL_SPORTS.filter(x => x === k || draft.sports.includes(x));
+  syncSetup();
+});
+$("kindSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.kind = b.dataset.kind; syncSetup(); } });
+$("intSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.intensity = b.dataset.int; syncSetup(); } });
+$("sensSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { draft.sensitivity = Number(b.dataset.sens); syncSetup(); } });
+$("durSetupMinus").addEventListener("click", () => { draft.duration = Math.max(15, draft.duration - 15); syncSetup(); });
+$("durSetupPlus").addEventListener("click", () => { draft.duration = Math.min(720, draft.duration + 15); syncSetup(); });
+$("wardrobe").addEventListener("click", e => {
+  const b = e.target.closest("button[data-w]"); if (!b) return;
+  const k = b.dataset.w; draft.wardrobe[k] = draft.wardrobe[k] === false ? true : false;
+  b.setAttribute("aria-pressed", String(draft.wardrobe[k] !== false));
+});
+function onSlider(id, key) {
+  $(id).addEventListener("input", e => {
+    const t = draft.thresholds, v = Number(e.target.value);
+    t[key] = v;
+    if (key === "gustWarn" && t.gustStop <= v) t.gustStop = Math.min(100, v + 5);
+    if (key === "gustStop" && t.gustWarn >= v) t.gustWarn = Math.max(20, v - 5);
+    syncSetup();
+  });
+}
+onSlider("limRain", "rain"); onSlider("limGustWarn", "gustWarn"); onSlider("limGustStop", "gustStop"); onSlider("limLight", "lightBuffer");
+
+function choosePlace(p) {
+  draft.place = p;
+  $("placeInput").value = ""; $("placeResults").innerHTML = ""; $("placeErr").hidden = true;
+  syncSetup();
+}
+$("useLocation").addEventListener("click", () => {
+  $("placeErr").hidden = true;
+  if (!("geolocation" in navigator)) { $("placeErr").textContent = "Dieses Gerät gibt keinen Standort frei. Bitte Ort suchen."; $("placeErr").hidden = false; return; }
+  $("useLocation").disabled = true;
+  navigator.geolocation.getCurrentPosition(pos => {
+    $("useLocation").disabled = false;
+    choosePlace({ name: "Mein Standort", latitude: +pos.coords.latitude.toFixed(4), longitude: +pos.coords.longitude.toFixed(4),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/Zurich" });
+  }, () => {
+    $("useLocation").disabled = false;
+    $("placeErr").textContent = "Standort nicht freigegeben. Bitte Ort suchen oder in den iPhone-Einstellungen erlauben."; $("placeErr").hidden = false;
+  }, { timeout: 10000, maximumAge: 600000 });
+});
 
 let searchTimer = null;
 $("placeInput").addEventListener("input", e => {
@@ -748,8 +1202,7 @@ $("placeInput").addEventListener("input", e => {
       $("placeResults").onclick = ev => {
         const b = ev.target.closest("button"); if (!b) return;
         const p = res[Number(b.dataset.i)];
-        draft.place = { name: p.name, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone };
-        $("placeInput").value = p.name; $("placeResults").innerHTML = "";
+        choosePlace({ name: p.name, latitude: p.latitude, longitude: p.longitude, timezone: p.timezone });
       };
     } catch (err) {
       $("placeErr").textContent = "Ortssuche braucht Netz. " + err.message; $("placeErr").hidden = false;
@@ -757,24 +1210,21 @@ $("placeInput").addEventListener("input", e => {
   }, 300);
 });
 
-$("saveSettings").addEventListener("click", () => {
-  const num = id => Number($(id).value.trim().replace(",", "."));
-  const t = { rain: num("limRain"), gustWarn: num("limGustWarn"), gustStop: num("limGustStop"), lightBuffer: num("limLight") };
-  if (!validLimits(t)) {
-    $("limErr").textContent = "Bitte prüfen: Regen 0,5–30. Böenhinweis 10–100. Verschieben höher als Hinweis, maximal 120. Lichtpuffer 0–120 ganze Minuten.";
-    $("limErr").hidden = false; return;
-  }
-  const placeChanged = placeKey(draft.place) !== placeKey(S.place);
-  S = { ...draft, thresholds: t };
-  saveSettings();
-  if (placeChanged) raw = null;
-  closeSettings();
-  refresh(placeChanged);
-});
-
 // ---------- Start ----------
+// Startbildschirm kurz zeigen, dann Einrichtung (erster Start) oder direkt die App.
+const splashStart = Date.now();
+function hideSplash() {
+  setTimeout(() => {
+    $("splash").classList.add("out");
+    setTimeout(() => { $("splash").hidden = true; }, 500);
+  }, Math.max(0, 1100 - (Date.now() - splashStart)));
+}
+if (FIRST_RUN) openSetup(true); else $("main").hidden = false;
 render();
 refresh();
+hideSplash();
+// Zeitfenster jede Minute nachführen, Wetter alle 10 Minuten neu holen, solange die App offen ist.
+setInterval(() => { if (document.visibilityState === "visible" && !$("main").hidden) { render(); refresh(); } }, 60000);
 if ("serviceWorker" in navigator && !IN_FRAME) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
